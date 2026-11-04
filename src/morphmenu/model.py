@@ -81,6 +81,8 @@ class ConversionPlan:
     metadata_policy: str
     input_size: int
     input_mtime_ns: int
+    input_device: int | None = None
+    input_inode: int | None = None
     safety_checks: tuple[str, ...] = ()
     warnings: tuple[str, ...] = ()
     diagnostics: tuple[dict[str, str], ...] = ()
@@ -97,6 +99,8 @@ class ConversionPlan:
                 "path": str(self.input_path),
                 "size": self.input_size,
                 "mtime_ns": self.input_mtime_ns,
+                "device": self.input_device,
+                "inode": self.input_inode,
             },
             "detection": self.detection.to_dict(),
             "source_format": self.source_format,

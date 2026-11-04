@@ -28,7 +28,13 @@ def sanitize_stem(value: str, *, max_length: int = 120) -> str:
     return value
 
 
-def destination_path(input_path: Path, output_dir: Path, target: str) -> tuple[Path, tuple[str, ...]]:
+def destination_path(
+    input_path: Path,
+    output_dir: Path,
+    target: str,
+    *,
+    reserved: set[str] | None = None,
+) -> tuple[Path, tuple[str, ...]]:
     """Return an unused candidate without creating or modifying anything."""
     stem = sanitize_stem(input_path.stem)
     suffix = extension_for(target)
@@ -38,7 +44,10 @@ def destination_path(input_path: Path, output_dir: Path, target: str) -> tuple[P
         candidate_stem = stem if number == 0 else f"{stem} ({number})"
         candidate = output_dir / f"{candidate_stem}{suffix}"
         # exists() misses broken symlinks; lstat is intentional for safety.
-        if not os.path.lexists(candidate):
+        key = os.path.normcase(os.path.abspath(os.fspath(candidate)))
+        if not os.path.lexists(candidate) and not reserved or (
+            not os.path.lexists(candidate) and reserved is not None and key not in reserved
+        ):
             if number:
                 warnings.append("OUTPUT_COLLISION_RENAMED")
             return candidate, tuple(warnings)
